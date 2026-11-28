@@ -154,6 +154,7 @@ function listFor(key, n){
   else if (key === 'vedette') L = L.filter(p => p.featured);
   else if (key && key.startsWith('coll:')) L = L.filter(p => p.coll === key.slice(5));
   L.sort(key === 'nouveautes' ? recent : (a, b) => a.order - b.order);
+  L.sort((a, b) => (a.type === 'Abayas') - (b.type === 'Abayas')); /* abayas en dernier (demande de Mehdi, 28/11) */
   return L.slice(0, n || 15);
 }
 function fillLists(){ document.querySelectorAll('[data-list]').forEach(t => { t.innerHTML = listFor(t.dataset.list, +t.dataset.n || 15).map(card).join('') }) }

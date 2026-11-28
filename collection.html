@@ -340,7 +340,7 @@ function setBanner(){
 const inPrice = p => !st.price.size || [...st.price].some(k => { const r = PRICES.find(x => x[0] === k); return r && p.price >= r[2] && p.price < r[3] });
 function list(){
   let L = SH.filter(p => (!st.type || st.type === p.type) && (!st.c.size || st.c.has(p.ck)) && (!st.size.size || p.sizes.some(s => st.size.has(s))) && inPrice(p));
-  const cmp = {new:(a, b) => (b.d || '').localeCompare(a.d || '') || a.order - b.order, pa:(a, b) => a.price - b.price, pd:(a, b) => b.price - a.price,
+  const cmp = {new:(a, b) => (a.type === 'Abayas') - (b.type === 'Abayas') || (b.d || '').localeCompare(a.d || '') || a.order - b.order, /* abayas en dernier (demande de Mehdi, 28/11) */ pa:(a, b) => a.price - b.price, pd:(a, b) => b.price - a.price,
     az:(a, b) => a.name.localeCompare(b.name, 'fr'), za:(a, b) => b.name.localeCompare(a.name, 'fr')}[st.sort];
   return L.sort(cmp);
 }
