@@ -155,7 +155,12 @@ function listFor(key, n){
   else if (key && key.startsWith('coll:')) L = L.filter(p => p.coll === key.slice(5));
   L.sort(key === 'nouveautes' ? recent : (a, b) => a.order - b.order);
   L.sort((a, b) => (a.type === 'Abayas') - (b.type === 'Abayas')); /* abayas en dernier (demande de Mehdi, 28/11) */
-  return L.slice(0, n || 15);
+  n = n || 15;
+  if (key === 'nouveautes' || key === 'pap'){ /* accueil : 2 abayas gardées en fin de rangée (demande de Mehdi, 28/11) */
+    const ab = L.filter(p => p.type === 'Abayas').slice(0, 2), rest = L.filter(p => p.type !== 'Abayas');
+    return rest.slice(0, n - ab.length).concat(ab);
+  }
+  return L.slice(0, n);
 }
 function fillLists(){ document.querySelectorAll('[data-list]').forEach(t => { t.innerHTML = listFor(t.dataset.list, +t.dataset.n || 15).map(card).join('') }) }
 
