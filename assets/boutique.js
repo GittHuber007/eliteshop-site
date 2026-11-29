@@ -80,7 +80,10 @@ function orderMessage(c){
   return ['Bonjour, je souhaite commander :', '', ...L, '', `Total: ${Math.round(cartTotal(c) * 100) / 100} MAD`].join('\n');
 }
 const waUrl = text => `https://wa.me/${ES_WA}?text=${encodeURIComponent(text)}`;
-function checkout(){ const c = cart(); if (!c.length) return; window.open(waUrl(orderMessage(c)), '_blank', 'noopener') }
+/* comptage des clics WhatsApp dans Meta : evenement Contact, « commande » ou « question » (demande de Mehdi, 29/11) */
+function trackWa(kind){ try { if (window.fbq) fbq('track', 'Contact', {content_category: kind}) } catch (e) {} }
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[href*="wa.me/"]')) trackWa('question') }, true);
+function checkout(){ const c = cart(); if (!c.length) return; trackWa('commande'); window.open(waUrl(orderMessage(c)), '_blank', 'noopener') }
 
 /* panneaux */
 let openId = null;
