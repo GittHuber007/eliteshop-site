@@ -16,7 +16,7 @@ const priceHtml = p => p.oldPrice && p.oldPrice > p.price
   ? `<span class="pr"><s>${esMoney(p.oldPrice)}</s> ${esMoney(p.price)}</span>` : `<span class="pr">${esMoney(p.price)}</span>`;
 /* produits epuises : liste fixe demandee par la boutique, plus tout produit a 1 MAD ou moins (prix pas encore saisi).
    Le stock de la base n'est pas utilise. */
-const ES_OUT = new Set(['21c5e1ea-dfc4-41ac-a56d-173e0291f8f7', '23d552d6-f5b3-48d4-bd4b-7c96115f7bae', 'df5078ce-e0f3-4f70-ba0a-d8382bfe5a6b', '4092b7d5-e1b0-4e57-85fb-a7fa6dc0e9a5']);
+const ES_OUT = new Set(['21c5e1ea-dfc4-41ac-a56d-173e0291f8f7', '23d552d6-f5b3-48d4-bd4b-7c96115f7bae', 'df5078ce-e0f3-4f70-ba0a-d8382bfe5a6b', '4092b7d5-e1b0-4e57-85fb-a7fa6dc0e9a5', 'c6fe2eef-5ca0-462c-8999-ea7f7e3a8544', '067b091f-6e29-4c37-a884-2ba8c22a9f34', '71cd1f90-4e38-45cc-b6b2-dc4cd6872bac', '377470e6-cc96-4989-acff-ce1639468bf3']);
 const isOut = p => !!p && (ES_OUT.has(p.id) || p.price <= 1);
 const HEART = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9.5C1 8 3 4.5 6.5 4.5c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3C21 4.5 23 8 21.5 11.5 19 16.5 12 21 12 21z"/></svg>';
 
