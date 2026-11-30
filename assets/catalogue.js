@@ -4,6 +4,8 @@
 const ES_URL = 'https://hbeblgibghwbllngmrjp.supabase.co';
 const ES_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhiZWJsZ2liZ2h3YmxsbmdtcmpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0NjU3MTIsImV4cCI6MjA4ODA0MTcxMn0.sa4lGGMvWgoJpLwIPQp4HOFWUJQEhab5iieES16_PkM';
 const ES_WA = '212766963826';
+/* commandes (paiement a la livraison) : base Supabase « eliteshop ». Cle PUBLIQUE anon : elle permet seulement d'appeler passer_commande, aucune lecture. */
+const ES_ORDER = {url:'https://sjvaojutreyqlyolcfzc.supabase.co', key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqdmFvanV0cmV5cWx5b2xjZnpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNDAyNDEsImV4cCI6MjExMDcxNjI0MX0.obHD1wbBQ9B9Su4tOvhAvQGtmCDHxnxZl-jkFyxZTYA'};
 const ES_SHOP = {phone:'+212 7 66 96 38 26', address:'1 rue Ain Al Aouda, Casablanca', hours:'Lun – Sam · 10h – 19h'};
 
 let P = [], COLLS = [], THEME = null;

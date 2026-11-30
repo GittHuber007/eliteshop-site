@@ -1,0 +1,2 @@
+/* commandes (paiement a la livraison) : base Supabase « eliteshop ». Cle PUBLIQUE anon : elle permet seulement d'appeler passer_commande, aucune lecture. */
+var ES_ORDER = {url:'https://sjvaojutreyqlyolcfzc.supabase.co', key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqdmFvanV0cmV5cWx5b2xjZnpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNDAyNDEsImV4cCI6MjExMDcxNjI0MX0.obHD1wbBQ9B9Su4tOvhAvQGtmCDHxnxZl-jkFyxZTYA'};

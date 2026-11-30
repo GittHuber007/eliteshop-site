@@ -65,3 +65,25 @@ body.loading [data-list]:empty,body.loading [data-grid]:empty,body.loading [data
 .lbk-hero img{width:100%;height:100%;object-fit:cover}
 .rate{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-size:12px;color:var(--muted)}
 .rate .stars{color:var(--ink);letter-spacing:.12em;font-size:13px}
+
+/* commande en ligne, paiement a la livraison (30/11) */
+.od{padding-bottom:40px}
+.od__ci{grid-template-columns:72px 1fr;padding:16px 0}
+.od__ci img{width:72px;aspect-ratio:3/4;object-fit:cover}
+.od__ci h3{font:400 14px/1.35 var(--sans);margin-bottom:4px}
+.od__ci p{font-size:12.5px;color:var(--ink2)}
+.od__tot{padding:18px 0 14px}
+.od__cod{background:var(--paper);padding:14px 16px;font-size:13px;line-height:1.5;margin-bottom:10px}
+.od__h{margin:26px 0 6px}
+.fld{display:block;border-bottom:1px solid var(--line);padding-top:14px}
+.fld .cap{display:block;color:var(--muted);font-size:9.5px}
+.fld input,.fld textarea{display:block;width:100%;background:none;border:0;font:300 15px/1.4 var(--sans);padding:8px 0 10px;outline:none;color:var(--ink);resize:vertical}
+.fld:focus-within{border-color:var(--ink)}
+.od__hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.od__err{color:var(--accent);font-size:13px;margin:16px 0 0}
+.od form .btn-fill{margin-top:24px}
+.od__ok{padding-top:30px}
+.od__num{font-size:34px;margin:10px 0 18px}
+.od__ok p{font-size:14px;line-height:1.6}
+.od__walink{display:block;text-align:center;margin-top:12px;text-decoration:underline;text-underline-offset:3px}
+body:has(#order.on) .wa-fab{display:none}

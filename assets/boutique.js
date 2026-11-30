@@ -83,14 +83,15 @@ const waUrl = text => `https://wa.me/${ES_WA}?text=${encodeURIComponent(text)}`;
 /* comptage des clics WhatsApp dans Meta : evenement Contact, « commande » ou « question » (demande de Mehdi, 29/11) */
 function trackWa(kind){ try { if (window.fbq) fbq('track', 'Contact', {content_category: kind}) } catch (e) {} }
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[href*="wa.me/"]')) trackWa('question') }, true);
-function checkout(){ const c = cart(); if (!c.length) return; trackWa('commande'); window.open(waUrl(orderMessage(c)), '_blank', 'noopener') }
+function checkout(){ const c = cart(); if (!c.length) return; closePanel(); openOrder(c.map(x => ({...x})), 'panier') }
+function checkoutWa(){ const c = cart(); if (!c.length) return; trackWa('commande'); window.open(waUrl(orderMessage(c)), '_blank', 'noopener') }
 
 /* panneaux */
 let openId = null;
 function openPanel(id){
   closePanel(); const el = document.getElementById(id); if (!el) return;
   el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); openId = id;
-  if (id === 'cart') document.querySelector('[data-ov]').classList.add('on');
+  if (id === 'cart' || id === 'order') document.querySelector('[data-ov]').classList.add('on');
   if (id === 'fm' || id === 'search') document.body.style.overflow = 'hidden';
   if (id === 'search') setTimeout(() => document.getElementById('q').focus(), 400);
 }
@@ -101,6 +102,7 @@ function closePanel(){
 }
 document.addEventListener('click', e => {
   const w = e.target.closest('[data-wish]'); if (w){ e.preventDefault(); toggleWish(w.dataset.wish); return }
+  const cw = e.target.closest('[data-checkout-wa]'); if (cw){ e.preventDefault(); checkoutWa(); return }
   const t = e.target.closest('[data-open],[data-close],[data-ov],[data-q],[data-rm],[data-checkout]');
   if (!t) return;
   if (t.dataset.open){ e.preventDefault(); openPanel(t.dataset.open) }
@@ -172,6 +174,95 @@ function boot(){
   initRails(); renderCart(); renderWishCount(); initReveal();
   if (Q.get('menu') === '1') openPanel('fm');
   if (Q.get('tout') === '1') document.querySelectorAll('.rv').forEach(e => e.classList.add('in'));
+}
+
+/* ---------- commande en ligne, paiement a la livraison uniquement (demande de Mehdi, 30/11) ----------
+   La commande est enregistree dans la base Supabase « eliteshop » (fonction passer_commande, cle publique :
+   insertion seulement, aucune lecture possible). La boutique la voit dans commandes.html (espace admin). */
+const ES_VILLES = ['Casablanca','Rabat','Marrakech','Tanger','Fès','Agadir','Meknès','Oujda','Kénitra','Tétouan','Salé','Témara','Mohammédia','El Jadida','Nador','Settat','Béni Mellal','Safi','Khouribga','Berrechid','Larache','Ksar El Kébir','Essaouira','Ifrane','Dakhla','Laâyoune'];
+let odItems = [], odFrom = 'panier', odBusy = false;
+function odTotal(){ return odItems.reduce((a, x) => a + byId(x.id).price * x.qty, 0) }
+function ensureOrderPanel(){
+  if (document.getElementById('order')) return;
+  document.body.insertAdjacentHTML('beforeend', `<aside class="drw" id="order" aria-label="Commande" aria-hidden="true">
+  <div class="drw__hd"><span class="cap">Commande</span><button class="ico" data-close aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="drw__bd od">
+    <div data-od-step="form">
+      <div data-od-items></div>
+      <div class="tot cap od__tot"><span>Total</span><span data-od-total></span></div>
+      <p class="od__cod"><b>Paiement à la livraison</b>, en espèces, à la réception du colis.</p>
+      <p class="note" data-od-ship></p>
+      <form data-od-form novalidate>
+        <p class="cap od__h">Livraison</p>
+        <label class="fld"><span class="cap">Nom et prénom *</span><input name="nom" autocomplete="name" maxlength="80" required></label>
+        <label class="fld"><span class="cap">Téléphone *</span><input name="telephone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="06 12 34 56 78" required></label>
+        <label class="fld"><span class="cap">Ville *</span><input name="ville" list="es-villes" autocomplete="address-level2" maxlength="60" required></label>
+        <label class="fld"><span class="cap">Adresse complète *</span><textarea name="adresse" rows="2" autocomplete="street-address" maxlength="250" placeholder="Rue, numéro, immeuble, étage, appartement" required></textarea></label>
+        <label class="fld"><span class="cap">Quartier</span><input name="quartier" maxlength="80"></label>
+        <label class="fld"><span class="cap">Taille, pointure, précisions</span><textarea name="precisions" rows="2" maxlength="400" placeholder="Ex. taille M, pointure 38, livraison après 18 h"></textarea></label>
+        <input class="od__hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <datalist id="es-villes">${ES_VILLES.map(v => `<option value="${v}">`).join('')}</datalist>
+        <p class="od__err" data-od-err role="alert" hidden></p>
+        <button class="btn-fill" type="submit" data-od-send>Confirmer la commande</button>
+        <p class="note" style="margin-top:10px">La boutique vous contacte pour confirmer la commande avant l’envoi.</p>
+      </form>
+    </div>
+    <div class="od__ok" data-od-step="ok" hidden>
+      <p class="cap muted">Commande reçue</p>
+      <p class="disp od__num" data-od-num></p>
+      <p>Merci. La boutique vous contacte au <b data-od-tel></b> pour confirmer la commande et la livraison. Vous payez en espèces à la réception.</p>
+      <button class="btn-fill" type="button" data-close style="margin-top:26px">Continuer mes achats</button>
+      <a class="btn-wa" data-od-wa href="#" target="_blank" rel="noopener">Une question ? Écrire à la boutique</a>
+    </div>
+  </div>
+</aside>`);
+  document.querySelector('[data-od-form]').addEventListener('submit', sendOrder);
+}
+function renderOrder(){
+  const t = odTotal();
+  document.querySelector('[data-od-items]').innerHTML = odItems.map(x => { const p = byId(x.id); return `<div class="ci od__ci">
+    <img src="${esc(p.gallery[0][0])}" alt="">
+    <div><h3>${esc(p.name)}</h3><p>${x.color ? esc(x.color) : ''}${x.size ? (x.color ? ' · ' : '') + esc(x.size) : ''}</p><p>${x.qty} × ${esMoney(p.price)}</p></div></div>` }).join('');
+  document.querySelector('[data-od-total]').textContent = esMoney(t);
+  document.querySelector('[data-od-ship]').textContent = t >= 1500 ? 'Livraison offerte au Maroc.' : 'Livraison offerte dès 1500 MAD au Maroc. En dessous, les frais vous sont confirmés avant l’envoi.';
+}
+function openOrder(items, from){
+  odItems = items.filter(x => byId(x.id) && !isOut(byId(x.id))); if (!odItems.length){ toast('Ce modèle est épuisé'); return }
+  odFrom = from || 'panier'; ensureOrderPanel(); renderOrder();
+  document.querySelector('[data-od-step="form"]').hidden = false; document.querySelector('[data-od-step="ok"]').hidden = true;
+  const er = document.querySelector('[data-od-err]'); er.hidden = true;
+  openPanel('order');
+  try { if (window.fbq) fbq('track', 'InitiateCheckout', {value: odTotal(), currency: 'MAD', num_items: odItems.reduce((a, x) => a + x.qty, 0)}) } catch (e) {}
+}
+function odErr(msg){ const er = document.querySelector('[data-od-err]'); er.textContent = msg; er.hidden = false }
+async function sendOrder(e){
+  e.preventDefault(); if (odBusy) return;
+  const f = e.target, v = k => (f.elements[k].value || '').trim();
+  if (v('site')) return; /* robot */
+  const tel = v('telephone').replace(/[\s.\-()]/g, '');
+  if (!v('nom') || v('nom').length < 2) return odErr('Indiquez votre nom et prénom.');
+  if (!/^(\+|00)?\d{9,14}$/.test(tel)) return odErr('Indiquez un numéro de téléphone valide, par exemple 06 12 34 56 78.');
+  if (!v('ville')) return odErr('Indiquez votre ville.');
+  if (v('adresse').length < 6) return odErr('Indiquez votre adresse complète.');
+  const articles = odItems.map(x => { const p = byId(x.id); return {id: String(p.id), ref: p.slug || '', nom: p.name, couleur: x.color || p.color || '', taille: x.size || '', qte: x.qty, prix: p.price} });
+  const body = {p: {nom: v('nom'), telephone: tel, ville: v('ville'), adresse: v('adresse'), quartier: v('quartier'), precisions: v('precisions'), source: odFrom, page: location.pathname, articles}};
+  const btn = f.querySelector('[data-od-send]'); odBusy = true; btn.disabled = true; btn.textContent = 'Envoi…';
+  try {
+    const r = await fetch(ES_ORDER.url + '/rest/v1/rpc/passer_commande', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: ES_ORDER.key, Authorization: 'Bearer ' + ES_ORDER.key}, body: JSON.stringify(body)});
+    const d = await r.json().catch(() => null);
+    if (!r.ok || !d || !d.numero) throw new Error((d && (d.message || d.hint)) || ('HTTP ' + r.status));
+    const total = odTotal();
+    try { if (window.fbq) fbq('track', 'Purchase', {value: total, currency: 'MAD', content_type: 'product', content_ids: articles.map(a => a.id), num_items: articles.reduce((a, x) => a + x.qte, 0)}, {eventID: 'cmd-' + d.numero}) } catch (e2) {}
+    if (odFrom === 'panier') saveCart([]);
+    document.querySelector('[data-od-num]').textContent = 'N° ' + d.numero;
+    document.querySelector('[data-od-tel]').textContent = v('telephone');
+    document.querySelector('[data-od-wa]').href = waUrl('Bonjour ELITEshop, j’ai passé la commande n° ' + d.numero + ' sur le site.');
+    document.querySelector('[data-od-step="form"]').hidden = true; document.querySelector('[data-od-step="ok"]').hidden = false;
+    f.reset();
+  } catch (err) {
+    console.error(err);
+    odErr(/trop de commandes/i.test(String(err.message)) ? 'Plusieurs commandes viennent d’être envoyées avec ce numéro. Patientez quelques minutes ou écrivez-nous sur WhatsApp.' : 'La commande n’a pas pu être envoyée. Vérifiez votre connexion et réessayez, ou commandez sur WhatsApp.');
+  } finally { odBusy = false; btn.disabled = false; btn.textContent = 'Confirmer la commande' }
 }
 
 /* demarrage : chaque page definit window.pageInit(), appele une fois le catalogue charge */
